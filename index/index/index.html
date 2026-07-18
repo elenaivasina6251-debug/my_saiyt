@@ -1,0 +1,540 @@
+Все обновления выполнены строго по вашему заданию.
+
+Что изменено:
+
+1. **Кнопки вкладок (Кейсы / Отзывы):** теперь они всегда цветные и видимые (активная — темно-зеленая, неактивная — светло-зеленая). При активной вкладке «Кейсы» кнопка плавно пульсирует. При переключении на «Отзывы» пульсация пропадает, кнопка остается залитой цветом.
+2. **Новый кейс «Стройка»:** добавлен в точности по вашему скриншоту, с акцентом на финансовые результаты (+18% рост рентабельности) и правилами текста (строчная буква после двоеточия, дефисы).
+3. **Блок перед футером:** оформлен в серой гамме с вопросом «Остались вопросы?» и кнопкой «Оставить заявку», как на приложенном вами примере.
+4. **Футер:** удалена кнопка «Заказать звонок», добавлены прямые контакты без иконок мессенджеров. В самом низу в одну строку размещены копирайт и три ссылки на документы (Положение, Согласие, Согласие на рассылку) в соответствии с макетом.
+
+Скопируйте этот код и полностью замените им содержимое вашего файла `index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ивашина Елена | Финансовая служба & Бухгалтерский учет</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              taupe: '#C6BFB8',
+              sand: '#BFAFA0',
+              sagelight: '#9DB2AF',
+              sagemedium: '#7A968B',
+              sagedeep: '#5E7569',
+              dark: '#202A25',
+              light: '#F7F6F4',
+              graybtn: '#78828C'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { background-color: var(--color-light); color: var(--color-dark); }
+    
+    #scroll-progress { position: fixed; top: 0; left: 0; height: 4px; background-color: #5E7569; z-index: 1000; width: 0%; transition: width 0.1s ease-out; }
+    
+    .pulse-btn-main { background-color: #5E7569; color: #ffffff; transition: all 0.3s ease; cursor: pointer; }
+    .pulse-btn-main:hover { background-color: #7A968B; }
+    
+    /* Стили для вкладок */
+    @keyframes tab-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(94,117,105, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(94,117,105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(94,117,105, 0); }
+    }
+    .tab-btn { padding: 0.75rem 2rem; border-radius: 9999px; font-weight: bold; font-size: 0.875rem; transition: all 0.3s ease; cursor: pointer; outline: none; }
+    .tab-active-cases { background-color: #5E7569; color: white; animation: tab-pulse 2s infinite; }
+    .tab-active-reviews { background-color: #5E7569; color: white; }
+    .tab-inactive { background-color: #9DB2AF; color: #202A25; }
+    .tab-inactive:hover { background-color: #7A968B; color: white; }
+    
+    .modal-overlay { position: fixed; inset: 0; background: rgba(32, 42, 37, 0.4); backdrop-filter: blur(8px); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background: white; border-radius: 16px; max-width: 500px; width: 90%; padding: 2rem; transform: scale(0.95); transition: transform 0.3s ease; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .custom-input { width: 100%; padding: 0.85rem 1rem; border: 1px solid #C6BFB8; background-color: transparent; border-radius: 8px; outline: none; transition: all 0.3s ease; margin-bottom: 1rem; }
+    .custom-input:focus { border-color: #7A968B; box-shadow: 0 0 0 3px rgba(122, 150, 139, 0.25); }
+    .custom-checkbox { appearance: none; width: 1.25rem; height: 1.25rem; border: 2px solid #7A968B; border-radius: 4px; outline: none; cursor: pointer; display: inline-grid; place-content: center; background: white; min-width: 1.25rem; margin-top: 2px; }
+    .custom-checkbox:checked { background-color: #5E7569; border-color: #5E7569; }
+    .custom-checkbox:checked::before { content: ""; width: 0.6rem; height: 0.3rem; border-left: 2px solid white; border-bottom: 2px solid white; transform: rotate(-45deg) translate(1px, -1px); }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <div id="scroll-progress"></div>
+
+  <!-- Шапка сайта -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 h-20 flex items-center shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 w-full flex items-center justify-between">
+      <div class="flex flex-col">
+        <span class="font-mono text-lg font-bold text-brand-sagedeep">Ивашина Елена</span>
+        <span class="text-[10px] text-gray-500 uppercase tracking-widest">бухгалтерский & управленческий учет</span>
+      </div>
+      <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold text-gray-700">
+        <a href="#tariffs" class="hover:text-brand-sagemedium transition-colors">Тарифы</a>
+        <a href="#accounting" class="hover:text-brand-sagemedium transition-colors">Бухучет</a>
+        <a href="#management" class="hover:text-brand-sagemedium transition-colors">Управленческий учет</a>
+        <a href="#cases" class="hover:text-brand-sagemedium transition-colors">Кейсы и отзывы</a>
+      </nav>
+      <div class="flex items-center space-x-4">
+        <a href="tel:+79641605885" class="hidden sm:block text-sm font-mono font-bold text-brand-sagedeep">+7-964-160-58-85</a>
+        <button onclick="openModal()" class="pulse-btn-main px-6 py-2 rounded-full text-xs font-bold uppercase">Заявка</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Главный экран -->
+  <section class="pt-32 pb-20 md:pt-40 md:pb-24">
+    <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="text-xs font-mono text-brand-sagemedium uppercase tracking-widest font-bold">Транспорт • Торговля • Стройка</span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mt-4 leading-tight">
+          Бухгалтерский и <br><span class="text-brand-sagedeep">управленческий учет</span>
+        </h1>
+        <p class="text-lg text-gray-600 mt-6 leading-relaxed">
+          Показываю, где теряются деньги, прибыль и свободный остаток. Навожу полный порядок в финансах вашего бизнеса.
+        </p>
+        <button onclick="openModal()" class="pulse-btn-main mt-8 px-8 py-4 rounded-xl text-sm font-bold uppercase shadow-lg">Записаться на консультацию</button>
+      </div>
+      <div class="flex justify-center md:justify-end">
+        <div class="w-full max-w-sm aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl">
+          <img src="https://i.yapx.ru/d96Jv.png" alt="Елена Ивашина" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок Тарифы -->
+  <section id="tariffs" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Тарифы на услуги</h2>
+        <p class="text-gray-600 mt-4 max-w-2xl mx-auto">прозрачное ценообразование. выберите формат работы, который подходит именно вашему бизнесу на текущем этапе.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-brand-dark rounded-3xl p-8 flex flex-col text-white shadow-xl relative overflow-hidden">
+          <div class="text-center mb-6"><span class="text-xs font-mono text-brand-taupe uppercase tracking-widest">Старт</span></div>
+          <h3 class="text-2xl font-bold mb-2">Бухгалтерия для старта</h3>
+          <p class="text-brand-sagelight text-sm mb-4">откройте бизнес правильно и спокойно</p>
+          <p class="text-gray-400 text-sm mb-8 flex-grow">бесплатная регистрация ИП/ООО и полное бухгалтерское сопровождение для уверенного начала.</p>
+          <div class="border-t border-gray-700 pt-6 text-center mb-8">
+            <span class="text-sm text-gray-400">фиксированная цена</span>
+            <div class="text-3xl font-bold mt-1">от 5 000 ₽<span class="text-lg text-gray-400 font-normal">/мес</span></div>
+          </div>
+          <button onclick="openModal()" class="w-full py-4 rounded-xl bg-brand-sand text-brand-dark font-bold hover:bg-opacity-90 transition-all">Начать бизнес ↗</button>
+        </div>
+        
+        <div class="bg-brand-sagedeep rounded-3xl p-8 flex flex-col text-white shadow-xl relative overflow-hidden transform md:-translate-y-4">
+          <div class="absolute top-0 right-0 bg-brand-sand text-brand-dark text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase">Хит</div>
+          <div class="text-center mb-6"><span class="text-xs font-mono text-brand-sand uppercase tracking-widest">Рост</span></div>
+          <h3 class="text-2xl font-bold mb-2">Бухгалтерское сопровождение</h3>
+          <p class="text-brand-sagelight text-sm mb-4">для вашей стабильности и развития</p>
+          <p class="text-gray-200 text-sm mb-8 flex-grow">надежный партнер в любой фазе бизнеса: сохраняю ваши ресурсы и помогаю уверенно расти.</p>
+          <div class="border-t border-brand-sagemedium pt-6 text-center mb-8">
+            <span class="text-sm text-gray-200">стабильная стоимость услуг</span>
+            <div class="text-3xl font-bold mt-1">от 12 300 ₽<span class="text-lg text-gray-300 font-normal">/мес</span></div>
+          </div>
+          <button onclick="openModal()" class="w-full py-4 rounded-xl bg-brand-sand text-brand-dark font-bold hover:bg-opacity-90 transition-all">Обсудить усиление ↗</button>
+        </div>
+
+        <div class="bg-brand-dark rounded-3xl p-8 flex flex-col text-white shadow-xl relative overflow-hidden">
+          <div class="text-center mb-6"><span class="text-xs font-mono text-brand-taupe uppercase tracking-widest">Профи</span></div>
+          <h3 class="text-2xl font-bold mb-2">Аутсорсинг для бизнеса</h3>
+          <p class="text-brand-sagelight text-sm mb-4">экспертная поддержка команды</p>
+          <p class="text-gray-400 text-sm mb-8 flex-grow">ваша бухгалтерия ведет первичный учет, а я гарантирую безупречный финансовый и налоговый результат.</p>
+          <div class="border-t border-gray-700 pt-6 text-center mb-8">
+            <span class="text-sm text-gray-400">стоимость услуг</span>
+            <div class="text-3xl font-bold mt-1 text-brand-sagelight">Индивидуально</div>
+          </div>
+          <button onclick="openModal()" class="w-full py-4 rounded-xl bg-brand-sand text-brand-dark font-bold hover:bg-opacity-90 transition-all">Получить коммерческое ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок Бухучет -->
+  <section id="accounting" class="py-20">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="mb-12">
+        <h2 class="text-3xl font-extrabold text-slate-900">Бухгалтерское обслуживание без рисков</h2>
+        <p class="text-lg text-gray-600 mt-4 max-w-3xl">я беру на себя полную юридическую и финансовую ответственность за ваш учет. Вы занимаетесь бизнесом, я - налогами и отчетами.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-8 rounded-3xl bg-white border border-gray-100 shadow-lg hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold mb-3">Полная ответственность</h3>
+          <p class="text-sm text-gray-600">любые штрафы от ФНС, возникшие по моей вине, полностью компенсируются. Это строго прописано в договоре.</p>
+        </div>
+        <div class="p-8 rounded-3xl bg-white border border-gray-100 shadow-lg hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 bg-brand-sagelight/20 text-brand-sagedeep rounded-2xl flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold mb-3">Легальная оптимизация</h3>
+          <p class="text-sm text-gray-600">я подберу оптимальную систему налогообложения, найду законные льготы и снижу налоговую нагрузку вашего бизнеса.</p>
+        </div>
+        <div class="p-8 rounded-3xl bg-white border border-gray-100 shadow-lg hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold mb-3">Кадровый учет под ключ</h3>
+          <p class="text-sm text-gray-600">оформление сотрудников, расчет ЗП, отпускных, больничных. Лично решаю вопросы с трудовой инспекцией.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок Управленческий учет -->
+  <section id="management" class="py-20 bg-brand-dark text-white relative overflow-hidden">
+    <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-brand-sagedeep rounded-full blur-[120px] opacity-30 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 relative z-10">
+      <div class="mb-12">
+        <h2 class="text-3xl md:text-4xl font-extrabold">Управленческий учет: <span class="text-brand-sagelight">от интуиции к цифрам</span></h2>
+        <p class="text-lg text-gray-300 mt-4 max-w-3xl">бухучет смотрит в прошлое, чтобы отчитаться перед государством. Я помогу выстроить управленческий учет, который смотрит в будущее, чтобы вы принимали верные решения.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-3xl">
+          <div class="text-brand-sagelight mb-4 font-mono font-bold text-xl">ОПиУ (P&L)</div>
+          <h3 class="text-lg font-bold mb-2">Отчет о прибылях и убытках</h3>
+          <p class="text-sm text-gray-300 leading-relaxed">покажу реальную маржинальность каждого направления, объекта или филиала. Вы узнаете, где зарабатываете, а где теряете деньги.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-3xl">
+          <div class="text-brand-sagelight mb-4 font-mono font-bold text-xl">ДДС (Cash Flow)</div>
+          <h3 class="text-lg font-bold mb-2">Движение денежных средств</h3>
+          <p class="text-sm text-gray-300 leading-relaxed">внедрю платежный календарь, который предотвратит кассовые разрывы. Вы будете точно знать, сколько денег можно безопасно вывести на себя.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-3xl relative overflow-hidden">
+          <div class="absolute inset-0 bg-brand-sagedeep/20 z-0"></div>
+          <div class="relative z-10">
+            <div class="text-brand-sand mb-4 font-mono font-bold text-xl">Ваш Финдир</div>
+            <h3 class="text-lg font-bold mb-2">Глубокая аналитика</h3>
+            <p class="text-sm text-gray-200 leading-relaxed">беру на себя аналитику данных, регулярные встречи с вами, расчет юнит-экономики и построение финансовых моделей для масштабирования.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Интерактивный блок: Кейсы и Отзывы -->
+  <section id="cases" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Реальные результаты в цифрах</h2>
+        <p class="text-gray-600 mt-4 max-w-2xl mx-auto">я не просто сдаю отчеты, а напрямую влияю на финансовые показатели бизнеса моих клиентов.</p>
+      </div>
+
+      <!-- Кнопки переключения (Табы) -->
+      <div class="flex justify-center mb-10">
+        <div class="flex items-center gap-4">
+          <button id="btn-cases" onclick="switchTab('cases')" class="tab-btn tab-active-cases">Кейсы</button>
+          <button id="btn-reviews" onclick="switchTab('reviews')" class="tab-btn tab-inactive">Отзывы</button>
+        </div>
+      </div>
+
+      <!-- Содержимое: Кейсы -->
+      <div id="content-cases" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Карточка Кейс 1: Стройка -->
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <span class="inline-flex items-center bg-[#E5F5EE] text-[#2F664C] px-3 py-1 rounded-full text-xs font-bold uppercase">Строительная компания</span>
+            <span class="text-xs text-gray-400 font-medium">Оборот: 300 млн ₽</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-6">Вывела компанию из кассового разрыва 12 млн ₽</h3>
+          
+          <div class="mb-4">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Было:</span>
+            <p class="text-gray-700 text-sm">деньги есть на счету, но не хватает на оплату поставщикам. Прибыль считалась "котловым" методом.</p>
+          </div>
+          
+          <div class="mb-6 flex-grow">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Сделано:</span>
+            <p class="text-gray-700 text-sm">я внедрила платежный календарь, разделила учет по 15 объектам, выявила и закрыла убыточные проекты.</p>
+          </div>
+          
+          <div class="bg-[#1A201D] p-5 rounded-2xl mt-auto">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">Результат:</span>
+            <div class="text-white text-sm"><span class="text-[#4ADE80] font-bold text-xl mr-2">+18%</span>рост рентабельности за 4 месяца</div>
+          </div>
+        </div>
+
+        <!-- Карточка Кейс 2: Группа компаний -->
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 flex flex-col">
+          <div class="mb-4">
+            <span class="inline-flex items-center bg-[#E5F5EE] text-[#2F664C] px-3 py-1 rounded-full text-xs font-bold uppercase">Группа компаний</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-6">Настроен сквозной контроль движения средств</h3>
+          
+          <div class="mb-4">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Было:</span>
+            <p class="text-gray-700 text-sm">у собственника несколько юридических лиц. Продажи росли, но свободных денег постоянно не хватало. Не было понимания, куда уходят средства.</p>
+          </div>
+          
+          <div class="mb-6 flex-grow">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Сделано:</span>
+            <ul class="space-y-1 text-gray-700 text-sm">
+              <li class="flex items-start"><span class="mr-2">✅</span>выявлены скрытые утечки денежных средств.</li>
+              <li class="flex items-start"><span class="mr-2">✅</span>настроен контроль по всем компаниям группы.</li>
+            </ul>
+          </div>
+          
+          <div class="bg-[#1A201D] p-5 rounded-2xl mt-auto">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">Результат:</span>
+            <div class="text-white text-sm">собственник начал принимать решения на основе цифр, а не интуиции.</div>
+          </div>
+        </div>
+
+        <!-- Карточка Кейс 3: Маркетплейс -->
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 flex flex-col">
+          <div class="mb-4">
+            <span class="inline-flex items-center bg-[#E5F5EE] text-[#2F664C] px-3 py-1 rounded-full text-xs font-bold uppercase">Селлер на маркетплейсе</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-6">Исключены неэффективные рекламные кампании</h3>
+          
+          <div class="mb-4">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Было:</span>
+            <p class="text-gray-700 text-sm">продажи росли, но прибыль практически не увеличивалась.</p>
+          </div>
+          
+          <div class="mb-6 flex-grow">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Сделано:</span>
+            <ul class="space-y-1 text-gray-700 text-sm">
+              <li class="flex items-start"><span class="mr-2">✅</span>скорректировано ценообразование по товарам.</li>
+              <li class="flex items-start"><span class="mr-2">✅</span>создан инструмент для контроля прибыльности каждого артикула.</li>
+            </ul>
+          </div>
+          
+          <div class="bg-[#1A201D] p-5 rounded-2xl mt-auto">
+            <span class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">Результат:</span>
+            <div class="text-white text-sm"><span class="text-[#4ADE80] font-bold text-xl mr-2">+12%</span>рентабельность выросла при том же объеме продаж.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Содержимое: Отзывы (скрыто по умолчанию) -->
+      <div id="content-reviews" class="hidden">
+        <div class="grid md:grid-cols-2 gap-8 items-center max-w-4xl mx-auto">
+          <div class="bg-white p-4 rounded-3xl shadow-lg border border-gray-100">
+             <img src="https://i.yapx.ru/d96YY.jpg" alt="Отзыв клиента" class="w-full h-auto rounded-2xl object-cover">
+          </div>
+          <div class="bg-white p-4 rounded-3xl shadow-lg border border-gray-100">
+             <img src="https://i.yapx.ru/d96nY.png" alt="Отзыв клиента" class="w-full h-auto rounded-2xl object-cover">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Блок перед футером -->
+  <section class="py-24 bg-white text-center border-t border-gray-200">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="text-[28px] font-medium text-[#202A25] mb-8 tracking-wide">Остались вопросы?</h2>
+      <button onclick="openModal()" class="bg-[#78828C] hover:bg-[#646e78] transition-colors text-white text-sm font-bold tracking-widest uppercase px-10 py-4 rounded shadow-sm">Оставить заявку</button>
+    </div>
+  </section>
+
+  <!-- Подвал (Footer) -->
+  <footer class="bg-[#19221E] text-white py-16">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
+        <div class="col-span-1">
+          <div class="text-xl font-bold text-white mb-4">Ивашина Елена</div>
+          <p class="text-sm text-[#9DB2AF] leading-relaxed pr-4">бухгалтерский и управленческий учет, налоги и аналитика для стабильного бизнеса.</p>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold mb-6 text-white">Услуги</h4>
+          <ul class="space-y-4 text-sm text-[#9DB2AF]">
+            <li>Комплексное бухобслуживание</li>
+            <li>Постановка управленческого учета</li>
+            <li>Функции Финансового Директора</li>
+            <li>Кадровый учет и расчет ЗП</li>
+            <li>Налоговая оптимизация</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold mb-6 text-white">Отрасли</h4>
+          <ul class="space-y-4 text-sm text-[#9DB2AF]">
+            <li>Строительство</li>
+            <li>Транспорт и логистика</li>
+            <li>Оптовая торговля</li>
+            <li>Розничные сети</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold mb-6 text-white">Контакты</h4>
+          <p class="text-xl font-bold text-white mb-2">+7 (964) 160-58-85</p>
+          <p class="text-sm text-[#9DB2AF] mb-6">пн-пт с 9:00 до 19:00</p>
+          <p class="text-sm text-[#4ADE80]">hello@ivashina.ru</p>
+        </div>
+      </div>
+      
+      <div class="border-t border-[#2A3630] pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#6B857A]">
+        <div>© 2026 Елена Ивашина. Бухгалтерский и управленческий учет. Все права защищены.</div>
+        <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+          <a href="https://docs.google.com/document/d/1ZaVtQMX8ZAQddr2AgvLp39JL7SeMqYmpLvpeI9JVAnI/edit" target="_blank" class="hover:text-white transition-colors">Положение о ПД</a>
+          <a href="https://docs.google.com/document/d/18ghx2Xf75b5CVa4_wTTCDGyaAKI3iyVhWzf0FQEBl1U/edit" target="_blank" class="hover:text-white transition-colors">Согласие</a>
+          <a href="https://docs.google.com/document/d/1mqQeKRmfts3DEtYklSacsN2yjQGXVm_OOYJoWOustj0/edit" target="_blank" class="hover:text-white transition-colors">Согласие на рассылку</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно с формой заявки -->
+  <div id="callback-modal" class="modal-overlay" onclick="closeOnOverlay(event)">
+    <div class="modal-content relative" onclick="event.stopPropagation()">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-slate-600 p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+
+      <div id="form-container">
+        <h3 class="text-2xl font-bold text-slate-900 text-center mb-6">Оставить заявку</h3>
+        <form id="tg-form" class="space-y-4">
+          <input type="text" id="m-name" class="custom-input" placeholder="ваше имя" required>
+          <input type="tel" id="m-phone" class="custom-input" placeholder="телефон (+7...)" required>
+          <select id="m-messenger" class="custom-input text-gray-600">
+            <option value="Телефон">предпочитаемый способ связи: Телефон</option>
+            <option value="WhatsApp">предпочитаемый способ связи: WhatsApp</option>
+            <option value="Telegram">предпочитаемый способ связи: Telegram</option>
+          </select>
+          <textarea id="m-question" rows="3" class="custom-input" placeholder="ваш вопрос (необязательно)"></textarea>
+          
+          <div class="flex flex-col gap-3 mt-4">
+            <label class="flex items-start space-x-3 cursor-pointer">
+              <input type="checkbox" id="m-agree-policy" class="custom-checkbox" required>
+              <span class="text-xs text-gray-500 leading-tight mt-1">я даю <a href="https://docs.google.com/document/d/1ZaVtQMX8ZAQddr2AgvLp39JL7SeMqYmpLvpeI9JVAnI/edit" target="_blank" class="underline hover:text-brand-sagedeep" onclick="event.stopPropagation()">Согласие</a> на обработку персональных данных в соответствии с <a href="https://docs.google.com/document/d/18ghx2Xf75b5CVa4_wTTCDGyaAKI3iyVhWzf0FQEBl1U/edit" target="_blank" class="underline hover:text-brand-sagedeep" onclick="event.stopPropagation()">Положением о ПД</a></span>
+            </label>
+            <label class="flex items-start space-x-3 cursor-pointer">
+              <input type="checkbox" id="m-agree-promo" class="custom-checkbox">
+              <span class="text-xs text-gray-500 leading-tight mt-1">я согласен(-на) <a href="https://docs.google.com/document/d/1mqQeKRmfts3DEtYklSacsN2yjQGXVm_OOYJoWOustj0/edit" target="_blank" class="underline hover:text-brand-sagedeep" onclick="event.stopPropagation()">получать новости и рекламные рассылки</a></span>
+            </label>
+          </div>
+          
+          <p id="m-error" class="text-xs text-red-500 hidden text-center">пожалуйста, заполните все обязательные поля корректно и поставьте галочку согласия.</p>
+          <button type="submit" class="w-full py-4 rounded-xl font-bold text-white bg-brand-sagedeep hover:bg-brand-sagemedium transition-colors mt-4">Отправить</button>
+        </form>
+      </div>
+
+      <div id="success-container" class="hidden text-center py-8">
+        <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <h4 class="text-xl font-bold text-slate-800 mb-2">Заявка успешно отправлена!</h4>
+        <p class="text-sm text-gray-500">я свяжусь с вами в ближайшее время.</p>
+        <button onclick="closeModal()" class="mt-6 px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onscroll = function() {
+      let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      let scrolled = (winScroll / height) * 100;
+      document.getElementById("scroll-progress").style.width = scrolled + "%";
+    };
+
+    function switchTab(tab) {
+      const btnCases = document.getElementById('btn-cases');
+      const btnReviews = document.getElementById('btn-reviews');
+      const contentCases = document.getElementById('content-cases');
+      const contentReviews = document.getElementById('content-reviews');
+
+      if (tab === 'cases') {
+        contentCases.classList.remove('hidden');
+        contentReviews.classList.add('hidden');
+        
+        btnCases.className = "tab-btn tab-active-cases";
+        btnReviews.className = "tab-btn tab-inactive";
+      } else {
+        contentCases.classList.add('hidden');
+        contentReviews.classList.remove('hidden');
+        
+        btnReviews.className = "tab-btn tab-active-reviews";
+        btnCases.className = "tab-btn tab-inactive";
+      }
+    }
+
+    function openModal() {
+      document.getElementById('callback-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('callback-modal').classList.remove('active');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        document.getElementById('form-container').classList.remove('hidden');
+        document.getElementById('success-container').classList.add('hidden');
+        document.getElementById('tg-form').reset();
+        document.getElementById('m-error').classList.add('hidden');
+      }, 300);
+    }
+
+    function closeOnOverlay(event) {
+      if (event.target === document.getElementById('callback-modal')) {
+        closeModal();
+      }
+    }
+
+    document.getElementById('tg-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('m-name').value;
+      const phone = document.getElementById('m-phone').value;
+      const messenger = document.getElementById('m-messenger').value;
+      const question = document.getElementById('m-question').value;
+      const agree = document.getElementById('m-agree-policy').checked;
+
+      if (!name || phone.length < 5 || !agree) {
+        document.getElementById('m-error').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('m-error').classList.add('hidden');
+
+      const BOT_TOKEN = '7611802951:AAE2EWeN3gU6b85_JkKj-A55i5rR6DudZos';
+      const CHAT_ID = '465944588';
+      const text = `🔥 Новая заявка с сайта:\n\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n💬 Связь: ${messenger}\n❓ Вопрос: ${question || 'Нет вопроса'}`;
+
+      try {
+        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+        });
+        
+        document.getElementById('form-container').classList.add('hidden');
+        document.getElementById('success-container').classList.remove('hidden');
+      } catch (err) {
+        alert('ошибка отправки. пожалуйста, позвоните нам по телефону.');
+      }
+    });
+  </script>
+</body>
+</html>
+
+```
